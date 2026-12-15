@@ -5,6 +5,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-14
+
 ### Added
 
 - **The store data of Ilusia, as a separate service.** `GET /api/data`, `POST /api/changes` and
@@ -20,3 +22,6 @@ follow [Semantic Versioning](https://semver.org/).
 - **Health check** at `/health`, a container that runs as a user without privileges, scripts to
   start it in Kiri on the Mac and on the server, and a CI workflow with the checks, the tests and
   the image build.
+
+[Unreleased]: https://github.com/ilusCode/ilusia-data-api/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/ilusCode/ilusia-data-api/releases/tag/v1.0.0
