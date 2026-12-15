@@ -5,6 +5,16 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-15
+
+### Added
+
+- **Saves are checked against what each employee may do.** `POST /api/changes` answers `403` with
+  the code `not-allowed`, like the Ilusia service (1.6.0), when the permissions the sign-in API
+  (1.1.0) keeps in the user do not allow changing what the save changes. The Ilusia service already
+  checks them before passing a save on; now a save that reaches this API some other way is refused
+  too. Administrators and users without permissions saved may save everything, as before.
+
 ## [1.0.0] - 2026-12-14
 
 ### Added
@@ -23,5 +33,6 @@ follow [Semantic Versioning](https://semver.org/).
   start it in Kiri on the Mac and on the server, and a CI workflow with the checks, the tests and
   the image build.
 
-[Unreleased]: https://github.com/ilusCode/ilusia-data-api/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/ilusCode/ilusia-data-api/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/ilusCode/ilusia-data-api/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/ilusCode/ilusia-data-api/releases/tag/v1.0.0

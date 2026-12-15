@@ -166,6 +166,7 @@ def add_session(
     username: str = "ana",
     active: bool = True,
     expires: datetime | None = None,
+    permissions: dict[str, str] | None = None,
 ) -> None:
     """A user with a session, as the sign-in API leaves them."""
     user_id = f"id-{username}"
@@ -175,6 +176,7 @@ def add_session(
         "name": name,
         "role": "employee",
         "active": active,
+        **({} if permissions is None else {"permissions": permissions}),
     }
     database["sessions"].documents[token_hash(token)] = {
         "_id": token_hash(token),
