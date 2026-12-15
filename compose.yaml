@@ -1,0 +1,31 @@
+# The data API on this computer, in Kiri. Start it with scripts/up.sh, which reads the Infisical
+# keys from the macOS Keychain; they reach the container as secrets, never as files on disk.
+name: ilusia-data-api
+
+services:
+  api:
+    build: .
+    image: ilusia-data-api
+    # A fixed name, instead of Compose's ilusia-data-api-api-1.
+    container_name: ilusia-data-api
+    restart: unless-stopped
+    # Only this computer can reach it: the Ilusia service forwards the data routes to it.
+    ports:
+      - "127.0.0.1:4340:4340"
+    environment:
+      INFISICAL_DOMAIN: ${INFISICAL_DOMAIN:?run scripts/up.sh}
+      INFISICAL_PROJECT_ID: ${INFISICAL_PROJECT_ID:?set it in .env}
+      INFISICAL_ENV: ${INFISICAL_ENV:-dev}
+    secrets:
+      - infisical_client_id
+      - infisical_client_secret
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+secrets:
+  infisical_client_id:
+    environment: INFISICAL_CLIENT_ID
+  infisical_client_secret:
+    environment: INFISICAL_CLIENT_SECRET
