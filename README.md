@@ -32,7 +32,8 @@ flowchart LR
 `changes` holds, for each collection that changes, `{save: [documents], remove: [keys], orders?:
 [positions]}`. Documents are keyed by `id`, and categories by `name`. Errors answer
 `{"error": "..."}`, like the Node service: `400` for a request that is not valid, `401` signed out,
-`409` the data changed, and `503` that MongoDB cannot be used.
+`403` with the code `not-allowed` when the user's permissions do not allow a save, `409` the data
+changed, and `503` that MongoDB cannot be used.
 
 ## Rules
 
@@ -48,6 +49,13 @@ flowchart LR
   (`user`, `username`), whatever the screen sent.
 - **Sessions:** the `ilusia_session` cookie's token is looked up by its SHA-256 in `sessions`, kept
   by the sign-in API, and its user must be active. The Node service checks it too.
+- **Permissions:** what an employee may do in each section, kept in their user by the sign-in API
+  (1.1.0 or later). A save needs `edit` in a section that changes each collection it touches, with
+  the same list as the Node service: `products` for `inventory`, `sales` and `orders` (a sale
+  takes the stock, a delivered order makes its sale), `expenses` and `cashCuts` for `cash`, and so
+  on; `history` for any of them. Administrators, and users without permissions saved, may save
+  everything. Reading is not limited, since the screens need all the data. The Node service checks
+  it first; this API checks it again for a save that reaches it some other way.
 - **Requests** are read as the Node service reads them: only `application/json`, at most 15 MB,
   with `JSON.parse`'s rules (key order, `-0`, numbers too large, lone surrogates), and saved as
   Node's MongoDB library saves them: whole numbers within 32 bits as `int32`, others as `double`.
@@ -125,6 +133,7 @@ app/
   core/infisical.py       reads MONGODB_URI from Infisical
   core/js.py              JSON as JavaScript reads and writes it, numbers as Node saves them
   services/data.py        rules: valid changes, the history, sessions
+  services/permissions.py what each employee may change, as the Node service checks it
   repositories/data.py    MongoDB: revision, pending saves, order
 tests/
   node_vectors.json       what the Node service sends to MongoDB, to compare with
