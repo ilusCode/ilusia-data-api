@@ -5,7 +5,8 @@ service checks each save before passing it on; this API checks it again, so a sa
 some other way is refused too.
 
 Each section has levels, from least to most: `none`, `view` and `edit`. An administrator may do
-everything, and so may a user without permissions saved.
+everything, and so may a user without permissions saved, as every one before they existed. Saved
+permissions that are not valid give nothing at all: a mistake never opens every section.
 """
 
 from typing import Any
@@ -46,6 +47,11 @@ def all_permissions() -> dict[str, str]:
     return {section: levels[-1] for section, levels in SECTIONS.items()}
 
 
+def no_permissions() -> dict[str, str]:
+    """Every section at its lowest level, `none`."""
+    return {section: levels[0] for section, levels in SECTIONS.items()}
+
+
 def checked_permissions(value: object) -> dict[str, str] | None:
     """Saved permissions over the highest levels; `None` if not valid."""
     if not isinstance(value, dict):
@@ -59,11 +65,16 @@ def checked_permissions(value: object) -> dict[str, str] | None:
 
 
 def permissions_of(user: dict[str, Any]) -> dict[str, str]:
-    """What a user may do: everything for an administrator; for an employee, what was saved."""
+    """
+    What a user may do: everything for an administrator, or for an employee without permissions
+    saved; for any other employee, what was saved, or nothing if it is not valid.
+    """
     if user.get("role") == "admin":
         return all_permissions()
     saved = user.get("permissions")
-    return checked_permissions({} if saved is None else saved) or all_permissions()
+    if saved is None:
+        return all_permissions()
+    return checked_permissions(saved) or no_permissions()
 
 
 def can(permissions: dict[str, str], section: str, level: str) -> bool:

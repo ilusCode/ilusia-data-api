@@ -5,6 +5,13 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+
+- **Permissions that are not valid allow nothing.** An employee whose saved permissions could not
+  be read, such as an unknown section or level, could save everything, as an administrator. Now
+  they may save nothing. Users without permissions saved, from before they existed, still may save
+  everything, as before.
+
 ## [1.1.0] - 2026-12-15
 
 ### Added
