@@ -54,7 +54,7 @@ changed, and `503` that MongoDB cannot be used.
   the same list as the Node service: `products` for `inventory`, `sales` and `orders` (a sale
   takes the stock, a delivered order makes its sale), `expenses` and `cashCuts` for `cash`, and so
   on; `history` for any of them. Administrators, and users without permissions saved, may save
-  everything. Reading is not limited, since the screens need all the data. The Node service checks
+  everything; saved permissions that are not valid allow nothing. Reading is not limited, since the screens need all the data. The Node service checks
   it first; this API checks it again for a save that reaches it some other way.
 - **Requests** are read as the Node service reads them: only `application/json`, at most 15 MB,
   with `JSON.parse`'s rules (key order, `-0`, numbers too large, lone surrogates), and saved as

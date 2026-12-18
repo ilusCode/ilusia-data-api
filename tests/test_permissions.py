@@ -1,6 +1,12 @@
 from fastapi.testclient import TestClient
 
-from app.services.permissions import all_permissions, can, can_save, permissions_of
+from app.services.permissions import (
+    all_permissions,
+    can,
+    can_save,
+    no_permissions,
+    permissions_of,
+)
 from tests.conftest import Database, add_session
 
 TOKEN = "un-token-de-prueba"
@@ -22,8 +28,15 @@ def test_administrators_and_users_from_before_may_do_everything() -> None:
     every = all_permissions()
     assert permissions_of({"role": "admin", "permissions": NOTHING}) == every
     assert permissions_of({"role": "employee"}) == every
-    assert permissions_of({"role": "employee", "permissions": "nada"}) == every
+    assert permissions_of({"role": "employee", "permissions": None}) == every
     assert permissions_of({"role": "employee", "permissions": SELLER}) == SELLER
+
+
+def test_permissions_that_are_not_valid_give_nothing() -> None:
+    assert no_permissions() == NOTHING
+    for saved in ["nada", [], {"sales": "banana"}, {"sales": None}, {"unknown": "view"}]:
+        assert permissions_of({"role": "employee", "permissions": saved}) == NOTHING
+    assert not can_save(permissions_of({"role": "employee", "permissions": "nada"}), {"sales": {}})
 
 
 def test_a_level_includes_the_ones_below_it() -> None:
