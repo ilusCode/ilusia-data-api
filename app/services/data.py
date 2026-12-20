@@ -28,7 +28,7 @@ def _is_key(value: Any) -> bool:
     return isinstance(value, str) and value != ""
 
 
-def _revision(value: Any) -> int | None:
+def revision_of(value: Any) -> int | None:
     """The revision, if it is a whole number from 0 up, as `Number.isSafeInteger` takes it."""
     if isinstance(value, bool):
         return None
@@ -41,7 +41,7 @@ def _revision(value: Any) -> int | None:
 
 def validate(revision: Any, changes: Any) -> tuple[int, Changes]:
     """The revision and the changes, if they are valid; `InvalidDataError` otherwise."""
-    number = _revision(revision)
+    number = revision_of(revision)
     valid = (
         number is not None
         and isinstance(changes, dict)
@@ -121,6 +121,15 @@ class DataService:
     async def revision(self) -> int:
         async with self._lock:
             return await self._store.revision()
+
+    async def documents(self, name: str, keys: list[str]) -> tuple[int, list[Document]]:
+        """
+        The documents of `name` with those keys, once any save left halfway is finished, with the
+        revision they were read at.
+        """
+        async with self._lock:
+            revision = await self._store.revision()
+            return revision, await self._store.documents(name, keys)
 
     async def save(self, user: Document, revision: Any, changes: Any) -> int | None:
         """The new revision; `None` if the data changed since the revision the app had."""
