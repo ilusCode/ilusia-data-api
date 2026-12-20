@@ -47,6 +47,8 @@ class Store(Protocol):
 
     async def existing_history(self, ids: list[str]) -> set[str]: ...
 
+    async def documents(self, name: str, keys: list[str]) -> list[Document]: ...
+
     async def session_user(self, token_hash: str, now: datetime) -> Document | None: ...
 
     async def ping(self) -> None: ...
@@ -140,6 +142,13 @@ class MongoStore:
             return set()
         found = self._collection("history").find({"_id": {"$in": ids}}, {"_id": 1})
         return {entry["_id"] for entry in await found.to_list()}
+
+    async def documents(self, name: str, keys: list[str]) -> list[Document]:
+        """The documents of `name` with those keys, as the app has them."""
+        if name not in COLLECTIONS or not keys:
+            return []
+        found = self._collection(name).find({"_id": {"$in": keys}}, {"_id": 0, "order": 0})
+        return await found.to_list()
 
     async def session_user(self, token_hash: str, now: datetime) -> Document | None:
         """

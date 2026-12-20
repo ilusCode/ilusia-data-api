@@ -11,6 +11,17 @@ follow [Semantic Versioning](https://semver.org/).
   be read, such as an unknown section or level, could save everything, as an administrator. Now
   they may save nothing. Users without permissions saved, from before they existed, still may save
   everything, as before.
+- **Each employee receives only the data of their sections.** `GET /api/data` sent every
+  collection to anyone signed in. Now it leaves out the ones the user does not receive: it sends
+  each one only to who may see a section that uses it, as the Ilusia service decides (`READERS`).
+  It needs Ilusia 1.8.0 or later, which shows the collections left out as empty; with an earlier
+  one, the screens of an employee with limited permissions fail. Install both together.
+- **Who sells changes only the stock of the products.** Without `edit` in the inventory, a save
+  may only change how many of each existing product are in stock, checked at the revision the app
+  had (`409` if it is older); a hand-made request could change their prices, costs or names, add
+  them, delete them or reorder them.
+- **No one deletes a sale or an order.** The app cancels them instead; a save that deletes one is
+  refused with `403`.
 
 ## [1.1.0] - 2026-12-15
 
