@@ -5,6 +5,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-21
+
 ### Security
 
 - **Permissions that are not valid allow nothing.** An employee whose saved permissions could not
@@ -51,6 +53,7 @@ follow [Semantic Versioning](https://semver.org/).
   start it in Kiri on the Mac and on the server, and a CI workflow with the checks, the tests and
   the image build.
 
-[Unreleased]: https://github.com/ilusCode/ilusia-data-api/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/ilusCode/ilusia-data-api/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/ilusCode/ilusia-data-api/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/ilusCode/ilusia-data-api/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/ilusCode/ilusia-data-api/releases/tag/v1.0.0
