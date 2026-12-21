@@ -13,6 +13,11 @@ follow [Semantic Versioning](https://semver.org/).
   vulnerabilities in them on every change and every Monday (`pip-audit`). After changing
   `requirements.txt`, `scripts/lock.sh` writes the lock again.
 
+### Added
+
+- **Requests and responses in the README.** An example of what each route receives and answers,
+  errors included, so the API can be understood and checked by hand without reading the code.
+
 ## [1.2.0] - 2026-12-21
 
 ### Security
