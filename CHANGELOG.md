@@ -5,6 +5,14 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+
+- **Every package is locked and audited.** `requirements.lock` lists every package the API needs,
+  the packages they need included, at an exact version and with the hashes of their files; the
+  container installs only those, and refuses a file whose hash does not match. CI looks for known
+  vulnerabilities in them on every change and every Monday (`pip-audit`). After changing
+  `requirements.txt`, `scripts/lock.sh` writes the lock again.
+
 ## [1.2.0] - 2026-12-21
 
 ### Security
