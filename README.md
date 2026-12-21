@@ -35,6 +35,148 @@ flowchart LR
 `403` with the code `not-allowed` when the user's permissions do not allow a save, `409` the data
 changed, and `503` that MongoDB cannot be used.
 
+## Requests and responses
+
+The API answers only on this computer; in normal use the browser calls the Ilusia service, which
+forwards these routes here with the request's cookie. In the examples the data is made up, and
+`<token>` stands for the session token the `ilusia_session` cookie carries.
+
+**Read the data:**
+
+```http
+GET /api/data HTTP/1.1
+Host: 127.0.0.1:4340
+Cookie: ilusia_session=<token>
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "revision": 4181,
+  "data": {
+    "products": [
+      {
+        "id": "4f2a9c1e-8b7d-4e36-a5f0-1c2d3e4f5a6b",
+        "sku": "ROP-0001",
+        "name": "Playera de algodón",
+        "category": "Ropa",
+        "description": "Talla M, color azul",
+        "cost": 80,
+        "price": 150,
+        "stock": 12,
+        "minStock": 3,
+        "createdAt": "2026-12-01T17:20:00.000Z",
+        "updatedAt": "2026-12-20T19:05:00.000Z"
+      }
+    ],
+    "categories": [{"name": "Ropa", "icon": "clothing"}],
+    "sales": [],
+    "customers": [],
+    "discounts": [],
+    "history": [],
+    "images": [],
+    "expenses": [],
+    "cashCuts": [],
+    "purchases": [],
+    "orders": []
+  }
+}
+```
+
+An administrator, or an employee without permissions saved, gets every collection; any other
+employee only those their permissions let them see (`READERS`), and the others are left out.
+
+**The current revision:**
+
+```http
+GET /api/revision HTTP/1.1
+Host: 127.0.0.1:4340
+Cookie: ilusia_session=<token>
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"revision": 4181}
+```
+
+**Save changes,** with the revision the app had. Here a sale of one unit: the sale is added, and
+the product is saved with one less in `stock`. An employee with `edit` in `sales` may send it, even
+without `edit` in `inventory`, since only the product's `stock` and `updatedAt` change:
+
+```http
+POST /api/changes HTTP/1.1
+Host: 127.0.0.1:4340
+Content-Type: application/json
+Cookie: ilusia_session=<token>
+
+{
+  "revision": 4181,
+  "changes": {
+    "sales": {
+      "save": [
+        {
+          "id": "c3d4e5f6-0718-4a29-b3c4-d5e6f7081920",
+          "folio": "V-0042",
+          "date": "2026-12-21T16:45:00.000Z",
+          "lines": [
+            {"productId": "4f2a9c1e-8b7d-4e36-a5f0-1c2d3e4f5a6b", "sku": "ROP-0001", "name": "Playera de algodón", "price": 150, "cost": 80, "quantity": 1}
+          ],
+          "total": 150,
+          "paymentMethod": "cash"
+        }
+      ],
+      "remove": []
+    },
+    "products": {
+      "save": [{"id": "4f2a9c1e-8b7d-4e36-a5f0-1c2d3e4f5a6b", "sku": "ROP-0001", "stock": 11, "updatedAt": "2026-12-21T16:45:00.000Z", ...}],
+      "remove": []
+    }
+  }
+}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"revision": 4182}
+```
+
+Each saved document goes whole, with every field; `...` marks the fields left out here to keep it
+short. `remove` lists the keys to delete (`id`, or `name` for categories), and `orders`, when it is
+there, gives the new positions of the documents.
+
+**Errors:**
+
+| Status | Body                                                                      | When                                                     |
+| ------ | ------------------------------------------------------------------------- | -------------------------------------------------------- |
+| `400`  | `{"error": "The content type is not valid."}`                             | The body is not `application/json`.                      |
+| `400`  | `{"error": "The content is not JSON."}`                                   | The body cannot be read as JSON.                         |
+| `400`  | `{"error": "The content is too large."}`                                  | The body is larger than 15 MB.                           |
+| `400`  | `{"error": "The changes are not valid."}`                                 | `revision` is not a number, or `changes` lacks that shape. |
+| `401`  | `{"error": "Sign in first."}`                                             | No session, an ended one, or its user is turned off.     |
+| `403`  | `{"error": "You are not allowed to do this.", "code": "not-allowed"}`     | The user's permissions do not allow that save.           |
+| `409`  | `{"error": "The data changed."}`                                          | Someone saved after `revision`: read the data again.     |
+| `503`  | `{"error": "The database could not be used."}`                            | MongoDB did not answer.                                  |
+
+**Health:**
+
+```http
+GET /health HTTP/1.1
+Host: 127.0.0.1:4340
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"status": "ok"}
+```
+
 ## Rules
 
 - **Revision:** the `state` document holds it, and it goes up by one with every save. A save only
