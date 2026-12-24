@@ -22,7 +22,7 @@ from app.core.infisical import InfisicalError, mongodb_uri
 from app.repositories.data import MongoStore, Store
 from app.services.data import DataService, InvalidDataError
 
-VERSION = "1.2.2"
+VERSION = "1.2.3"
 logger = logging.getLogger("ilusia_data_api")
 
 SECURITY_HEADERS = {
