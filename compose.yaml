@@ -9,6 +9,9 @@ services:
     # A fixed name, instead of Compose's ilusia-data-api-api-1.
     container_name: ilusia-data-api
     restart: unless-stopped
+    # Shared by Ilusia's four APIs, to list them together (--filter label=ilusia.group=apis).
+    labels:
+      ilusia.group: apis
     # Only this computer can reach it: the Ilusia service forwards the data routes to it.
     ports:
       - "127.0.0.1:4340:4340"
