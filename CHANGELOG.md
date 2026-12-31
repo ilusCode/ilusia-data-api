@@ -5,6 +5,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.4] - 2026-12-31
+
 ### Changed
 
 - **The four APIs form one group in Kiri.** They share the Compose project `apis`; this one is its
@@ -93,7 +95,8 @@ follow [Semantic Versioning](https://semver.org/).
   start it in Kiri on the Mac and on the server, and a CI workflow with the checks, the tests and
   the image build.
 
-[Unreleased]: https://github.com/ilusCode/ilusia-data-api/compare/v1.2.3...HEAD
+[Unreleased]: https://github.com/ilusCode/ilusia-data-api/compare/v1.2.4...HEAD
+[1.2.4]: https://github.com/ilusCode/ilusia-data-api/compare/v1.2.3...v1.2.4
 [1.2.3]: https://github.com/ilusCode/ilusia-data-api/compare/v1.2.2...v1.2.3
 [1.2.2]: https://github.com/ilusCode/ilusia-data-api/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/ilusCode/ilusia-data-api/compare/v1.2.0...v1.2.1
