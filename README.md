@@ -258,6 +258,9 @@ printf 'INFISICAL_PROJECT_ID=...\nINFISICAL_ENV=dev\n' > .env
 container. `compose.server.yaml` uses the server's network and listens only on `127.0.0.1:4340`.
 Then set `DATA_API_URL: http://127.0.0.1:4340` in Ilusia's `compose.yaml`.
 
+The container carries the label `ilusia.group=apis`, shared by Ilusia's four APIs, so they can be
+listed together with `--filter label=ilusia.group=apis`.
+
 ## Development
 
 ```sh
