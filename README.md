@@ -258,8 +258,9 @@ printf 'INFISICAL_PROJECT_ID=...\nINFISICAL_ENV=dev\n' > .env
 container. `compose.server.yaml` uses the server's network and listens only on `127.0.0.1:4340`.
 Then set `DATA_API_URL: http://127.0.0.1:4340` in Ilusia's `compose.yaml`.
 
-The container carries the label `ilusia.group=apis`, shared by Ilusia's four APIs, so they can be
-listed together with `--filter label=ilusia.group=apis`.
+The four APIs share the Compose project `apis`, so Kiri shows them as one group; this one is the
+`data` service. The start scripts ignore the other three as orphans. Never run
+`compose up` or `compose down` with `--remove-orphans`: it would remove the other APIs.
 
 ## Development
 
